@@ -48,10 +48,10 @@ struct AppRow: Identifiable {
         if releaseURL == nil {
             // LaunchServices may not know it yet (copied a moment ago).
             let guess = URL(fileURLWithPath: "/Applications/\(app.name).app")
-            if Bundle(url: guess)?.bundleIdentifier == app.releaseBundleID { releaseURL = guess }
+            if BundleInfo(appURL: guess)?.bundleID == app.releaseBundleID { releaseURL = guess }
         }
         if let releaseURL {
-            releaseVersion = Bundle(url: releaseURL)?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+            releaseVersion = BundleInfo(appURL: releaseURL)?.version
         }
         if let plist = app.devAppURL?.appending(path: "Contents/Info.plist"),
            let attributes = try? FileManager.default.attributesOfItem(atPath: plist.path) {

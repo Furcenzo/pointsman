@@ -3,6 +3,11 @@
 User-facing changes in each release. `scripts/release.sh <version> --publish` copies the section of that
 version into the GitHub Release notes, so add a section before publishing.
 
+## 0.1.1
+
+- The release version shown for an app is now read fresh from disk, so it is correct right after the app
+  is updated (e.g. `brew upgrade`) without restarting Pointsman.
+
 ## 0.1.0
 
 - First version: a menu bar list of your apps with Release/Dev status and one-click switching between the

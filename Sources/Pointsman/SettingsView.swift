@@ -251,10 +251,10 @@ private struct AppEditor: View {
     }
 
     private func chooseRelease() {
-        guard let url = pickApp(in: URL(fileURLWithPath: "/Applications")), let bundle = Bundle(url: url) else { return }
-        entry.bundleID = bundle.bundleIdentifier ?? entry.bundleID
+        guard let url = pickApp(in: URL(fileURLWithPath: "/Applications")), let info = BundleInfo(appURL: url) else { return }
+        entry.bundleID = info.bundleID ?? entry.bundleID
         if entry.name.isEmpty {
-            entry.name = bundle.object(forInfoDictionaryKey: "CFBundleName") as? String
+            entry.name = info.name
                 ?? url.deletingPathExtension().lastPathComponent
         }
     }
@@ -263,7 +263,7 @@ private struct AppEditor: View {
         let start = entry.folder.map { ExtraAppsFile.Entry.expand($0, home: store.home, relativeTo: nil) }
         guard let url = pickApp(in: start) else { return }
         entry.devApp = store.displayPath(url)
-        if let id = Bundle(url: url)?.bundleIdentifier, id != entry.bundleID { entry.devBundleID = id }
+        if let id = BundleInfo(appURL: url)?.bundleID, id != entry.bundleID { entry.devBundleID = id }
     }
 
     private func chooseFolder() {

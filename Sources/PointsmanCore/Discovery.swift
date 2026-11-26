@@ -52,9 +52,7 @@ public enum XcodeBuilds {
                                                                  options: .skipsHiddenFiles)) ?? []
                 for app in items where app.pathExtension == "app" {
                     let plist = app.appending(path: "Contents/Info.plist")
-                    guard let data = try? Data(contentsOf: plist),
-                          let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-                          info["CFBundleIdentifier"] as? String == bundleID else { continue }
+                    guard BundleInfo(appURL: app)?.bundleID == bundleID else { continue }
                     let date = (try? fileManager.attributesOfItem(atPath: plist.path)[.modificationDate] as? Date)
                         ?? .distantPast
                     if best == nil || date > best!.date { best = (app, date) }
