@@ -3,7 +3,7 @@
 User-facing changes in each release. `scripts/release.sh <version> --publish` copies the section of that
 version into the GitHub Release notes, so add a section before publishing.
 
-## Unreleased
+## 0.1.0
 
 - First version: a menu bar list of your apps with Release/Dev status and one-click switching between the
   installed release and the development build.
