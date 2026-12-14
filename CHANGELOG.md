@@ -3,7 +3,7 @@
 User-facing changes in each release. `scripts/release.sh <version> --publish` copies the section of that
 version into the GitHub Release notes, so add a section before publishing.
 
-## Unreleased
+## 0.1.2
 
 - Apps that macOS has quarantined (downloaded, not notarized, so Gatekeeper won't open them) are marked in the
   list; *Remove Quarantine and Open* checks the code signature, removes the quarantine and starts the app in
