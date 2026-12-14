@@ -28,6 +28,11 @@ The screenshots show sample apps and services; they are drawn by the app itself 
 - **Confirm Before Quitting** per app, for apps whose windows hold work you don't want to lose.
 - **Reset Permissions** – quits the app, resets its privacy permissions (`tccutil reset`), opens System Settings
   and starts it again: the fix when macOS keeps a permission that no longer matches the signature of a new build.
+- **Remove Quarantine and Open** – an app that isn't notarized (e.g. installed from a Homebrew tap) gets the
+  macOS quarantine flag and Gatekeeper refuses to open it. The app's row says so, and one click checks its code
+  signature (`codesign --verify`, the signer is in the button's tooltip), removes the flag
+  (`xattr -dr com.apple.quarantine`, your own user only, never with sudo) and opens it. Only for the apps in the
+  list, and nothing changes when the signature isn't valid.
 - **Dev Services** – what runs and how much memory it takes: Colima, OrbStack, Docker containers, local servers
   (node, python… listening on a port) and iOS simulators. *Stop* uses the service's own stop command, `docker stop`
   or SIGTERM, stops what needs the service first and the Docker VM after its last container; a force quit

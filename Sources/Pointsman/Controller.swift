@@ -16,6 +16,9 @@ import PointsmanCore
     @Published private(set) var quitGuards: [String: Bool] =
         UserDefaults.standard.dictionary(forKey: Controller.quitGuardsKey) as? [String: Bool] ?? [:]
 
+    /// Signatures of the quarantined builds by path, shown before removing the quarantine.
+    @Published private(set) var signatures: [String: CodeSignature] = [:]
+
     let store = SettingsStore()
     lazy var services = ServicesController(store: store)
     private lazy var settingsWindow = SettingsWindow(store: store)
@@ -80,6 +83,13 @@ import PointsmanCore
             var hashes: [String: String] = [:]
             for folder in folders { hashes[folder.path] = gitHead(of: folder) }
             await MainActor.run { [weak self] in self?.applyGitHashes(hashes) }
+        }
+        let quarantined = rows.flatMap { row in row.quarantined.compactMap { row.url(of: $0) } }
+        guard !quarantined.isEmpty else { return }
+        Task.detached(priority: .utility) {
+            var found: [String: CodeSignature] = [:]
+            for url in quarantined { found[url.path] = Self.signature(of: url) }
+            await MainActor.run { [weak self] in self?.signatures = found }
         }
     }
 
@@ -218,6 +228,73 @@ import PointsmanCore
             process.waitUntilExit()
             return process.terminationStatus == 0
         }.value
+    }
+
+    /// One click for an app Gatekeeper refuses (not notarized, e.g. from a Homebrew tap): checks its signature,
+    /// removes the quarantine flag (`xattr -dr`, own user only, never with sudo) and starts it.
+    func removeQuarantine(_ row: AppRow, _ variant: Variant) {
+        guard let url = row.url(of: variant), !busy.contains(row.id) else { return }
+        let bundleID = variant == .dev ? row.app.devBundleID : row.app.releaseBundleID
+        busy.insert(row.id)
+        Task {
+            let result = await Task.detached { Self.unquarantine(url, bundleID: bundleID) }.value
+            busy.remove(row.id)
+            reload()
+            switch result {
+            case .success:
+                // Already running (opened with "Open Anyway"): the quarantine is gone, nothing to start.
+                if let fresh = rows.first(where: { $0.id == row.id }), !fresh.isRunning(variant) {
+                    launch(fresh, variant)
+                }
+            case .failure(let error):
+                showError(String(localized: "Can't remove the quarantine of \(row.app.name)."), error)
+            }
+        }
+    }
+
+    private nonisolated static func unquarantine(_ url: URL, bundleID: String) -> Result<Void, QuarantineError> {
+        guard BundleInfo(appURL: url)?.bundleID == bundleID else { return .failure(.wrongBundle(bundleID)) }
+        let verify = run("/usr/bin/codesign", ["--verify", "--deep", "--strict", url.path])
+        guard verify.status == 0 else { return .failure(.badSignature(verify.output)) }
+        let remove = run("/usr/bin/xattr", Quarantine.removeArguments(appURL: url))
+        guard remove.status == 0 else { return .failure(.xattrFailed(remove.output)) }
+        return Quarantine.isQuarantined(url) ? .failure(.xattrFailed("")) : .success(())
+    }
+
+    private nonisolated static func signature(of url: URL) -> CodeSignature? {
+        let result = run("/usr/bin/codesign", ["-dvv", url.path])
+        return result.status == 0 ? CodeSignature(codesignOutput: result.output) : nil
+    }
+
+    /// Runs a tool without a shell; `output` is its standard error and output.
+    private nonisolated static func run(_ tool: String, _ arguments: [String]) -> (status: Int32, output: String) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: tool)
+        process.arguments = arguments
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = pipe
+        do { try process.run() } catch { return (-1, error.localizedDescription) }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return (process.terminationStatus,
+                String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    private enum QuarantineError: LocalizedError {
+        case wrongBundle(String), badSignature(String), xattrFailed(String)
+        var errorDescription: String? {
+            switch self {
+            case .wrongBundle(let id):
+                String(localized: "The app on disk is not \(id). Nothing was changed.")
+            case .badSignature(let output):
+                String(localized: "Its code signature is not valid, so the quarantine stays. Nothing was changed.")
+                    + (output.isEmpty ? "" : "\n\n" + output)
+            case .xattrFailed(let output):
+                String(localized: "xattr couldn't remove the quarantine, e.g. because the app belongs to another user.")
+                    + (output.isEmpty ? "" : "\n\n" + output)
+            }
+        }
     }
 
     func showInFinder(_ row: AppRow, _ variant: Variant) {

@@ -59,10 +59,46 @@ struct AppsView: View {
 
 private struct RowView: View {
     let row: AppRow
-    let controller: Controller
+    @ObservedObject var controller: Controller
     let busy: Bool
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            mainLine
+            ForEach(Variant.allCases.filter { row.quarantined.contains($0) }, id: \.self) { variant in
+                quarantineLine(variant)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+    }
+
+    /// Gatekeeper refuses it: the warning with the one-click fix.
+    private func quarantineLine(_ variant: Variant) -> some View {
+        HStack(spacing: 6) {
+            Label(variant == .release ? "Release is quarantined" : "Dev is quarantined",
+                  systemImage: "exclamationmark.triangle.fill")
+                .font(.caption)
+                .foregroundStyle(.orange)
+                .help("macOS won't open it: it was downloaded and isn't notarized.")
+            Spacer(minLength: 8)
+            Button("Remove Quarantine and Open") { controller.removeQuarantine(row, variant) }
+                .controlSize(.small)
+                .disabled(busy)
+                .help(quarantineHelp(variant))
+        }
+        .padding(.leading, 18)
+    }
+
+    private func quarantineHelp(_ variant: Variant) -> String {
+        let action = String(localized: "Checks the code signature, removes the quarantine (xattr -dr com.apple.quarantine) and opens it.")
+        guard let path = row.url(of: variant)?.path, let signature = controller.signatures[path] else { return action }
+        let signer = signature.signer.map { String(localized: "Signed by: \($0)") }
+            ?? String(localized: "Signed ad hoc (no certificate)")
+        return action + "\n" + signer
+    }
+
+    private var mainLine: some View {
         HStack(alignment: .center, spacing: 8) {
             StatusDot(status: row.status)
             VStack(alignment: .leading, spacing: 2) {
@@ -90,8 +126,6 @@ private struct RowView: View {
             }
             actionsMenu
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
     }
 
     /// "Release 1.4.0 · Dev Nov 25, 14:03 @abc1234"
@@ -155,8 +189,15 @@ private struct RowView: View {
                     .disabled(row.releaseURL == nil)
                 Button("Reset Dev Permissions") { controller.resetPermissions(row, .dev) }
                     .disabled(!row.devExists)
-                Divider()
             }
+            if !row.quarantined.isEmpty {
+                ForEach(Variant.allCases.filter { row.quarantined.contains($0) }, id: \.self) { variant in
+                    Button(variant == .release ? "Remove Release Quarantine and Open" : "Remove Dev Quarantine and Open") {
+                        controller.removeQuarantine(row, variant)
+                    }
+                }
+            }
+            if !row.app.tccServices.isEmpty || !row.quarantined.isEmpty { Divider() }
             Toggle("Confirm Before Quitting", isOn: Binding(
                 get: { controller.confirmsQuit(row) },
                 set: { _ in controller.toggleQuitGuard(row) }))

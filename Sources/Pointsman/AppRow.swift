@@ -12,6 +12,8 @@ struct AppRow: Identifiable {
     var devExists = false
     var devBuilt: Date?
     var gitHash: String?
+    /// Builds with the macOS quarantine flag (Gatekeeper won't open them if they aren't notarized).
+    var quarantined: Set<Variant> = []
     var running: [Variant: [NSRunningApplication]] = [:]
 
     var id: String { app.id }
@@ -57,6 +59,9 @@ struct AppRow: Identifiable {
            let attributes = try? FileManager.default.attributesOfItem(atPath: plist.path) {
             devExists = true
             devBuilt = attributes[.modificationDate] as? Date
+        }
+        for variant in Variant.allCases {
+            if let url = url(of: variant), Quarantine.isQuarantined(url) { quarantined.insert(variant) }
         }
     }
 }

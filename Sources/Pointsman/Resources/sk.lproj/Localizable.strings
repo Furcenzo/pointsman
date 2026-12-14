@@ -30,12 +30,14 @@
 "Can't change Open at Login." = "Nedá sa zmeniť spúšťanie pri prihlásení.";
 "Can't open the Terminal." = "Terminál sa nedá otvoriť.";
 "Can't prepare the build of %@." = "Build appky %@ sa nedá pripraviť.";
+"Can't remove the quarantine of %@." = "Karanténu aplikácie %@ sa nedá odstrániť.";
 "Can't reset the permissions of %@." = "Povolenia appky %@ sa nedajú obnoviť.";
 "Can't save the settings." = "Nastavenia sa nedajú uložiť.";
 "Can't start %@." = "%@ sa nedá spustiť.";
 "Can't stop %@." = "%@ sa nedá zastaviť.";
 "Cancel" = "Zrušiť";
 "Check" = "Kontrola";
+"Checks the code signature, removes the quarantine (xattr -dr com.apple.quarantine) and opens it." = "Overí podpis kódu, odstráni karanténu (xattr -dr com.apple.quarantine) a spustí ju.";
 "Choose a project with an app.conf, or a folder with such projects." = "Vyber projekt s app.conf alebo priečinok s takými projektmi.";
 "Choose App…" = "Vybrať appku…";
 "Choose Project Folder…" = "Vybrať priečinok s projektmi…";
@@ -47,6 +49,7 @@
 "Dev %@" = "Dev %@";
 "Dev build" = "Dev build";
 "Dev bundle ID" = "Bundle ID Dev buildu";
+"Dev is quarantined" = "Dev je v karanténe";
 "Dev Services" = "Vývojové služby";
 "Development builds running: %@" = "Bežia Dev verzie: %@";
 "Development services that cost memory or power while they run. Commands run in zsh as you, in the service's folder." = "Vývojové služby, ktoré kým bežia, míňajú pamäť alebo výkon. Príkazy bežia v zsh pod tvojím účtom, v priečinku služby.";
@@ -67,6 +70,8 @@
 "found" = "nájdené";
 "General" = "Všeobecné";
 "In use" = "Používa sa";
+"Its code signature is not valid, so the quarantine stays. Nothing was changed." = "Jej podpis kódu nie je platný, preto karanténa ostáva. Nič sa nezmenilo.";
+"macOS won't open it: it was downloaded and isn't notarized." = "macOS ju neotvorí: je stiahnutá a nie je notarizovaná.";
 "Memory of the running services (containers are part of the Docker VM)" = "Pamäť bežiacich služieb (kontajnery sú súčasťou Docker VM)";
 "Name" = "Meno";
 "Needs" = "Potrebuje";
@@ -95,8 +100,12 @@
 "Quit the release and start the development build" = "Ukončí Release a spustí Dev verziu";
 "Release" = "Release";
 "Release %@" = "Release %@";
+"Release is quarantined" = "Release je v karanténe";
 "Release not installed" = "Release nie je nainštalovaný";
 "Reload" = "Obnoviť";
+"Remove Dev Quarantine and Open" = "Odstrániť karanténu Dev a spustiť";
+"Remove Quarantine and Open" = "Odstrániť karanténu a spustiť";
+"Remove Release Quarantine and Open" = "Odstrániť karanténu Release a spustiť";
 "Remove the selected app" = "Odstrániť vybranú appku";
 "Remove the selected folders" = "Odstrániť vybrané priečinky";
 "Remove the selected service" = "Odstrániť vybranú službu";
@@ -114,6 +123,8 @@
 "Settings…" = "Nastavenia…";
 "Show Dev in Finder" = "Ukázať Dev vo Finderi";
 "Show Release in Finder" = "Ukázať Release vo Finderi";
+"Signed ad hoc (no certificate)" = "Podpis ad hoc (bez certifikátu)";
+"Signed by: %@" = "Podpísal: %@";
 "Start" = "Spustiť";
 "Start Dev" = "Spustiť Dev";
 "Start in Terminal (runs in the foreground)" = "Spustiť v Termináli (beží v popredí)";
@@ -124,10 +135,12 @@
 "Stop All" = "Zastaviť všetko";
 "Stop it with its stop command (what needs it stops first)" = "Zastaví ho jeho príkazom (najprv zastaví, čo ho potrebuje)";
 "The added apps file can't be read: %@" = "Súbor s pridanými appkami sa nedá prečítať: %@";
+"The app on disk is not %@. Nothing was changed." = "Aplikácia na disku nie je %@. Nič sa nezmenilo.";
 "The services file can't be read: %@" = "Súbor so službami sa nedá prečítať: %@";
 "The services you added are removed." = "Pridané služby sa odstránia.";
 "These need it and stop first: %@." = "Najprv sa zastaví, čo ho potrebuje: %@.";
 "Which apps should Pointsman switch?" = "Ktoré appky má Pointsman prepínať?";
 "With a port or a container the check, memory and stop need no commands." = "S portom alebo kontajnerom netreba príkazy na kontrolu, pamäť ani zastavenie.";
+"xattr couldn't remove the quarantine, e.g. because the app belongs to another user." = "xattr nemohol odstrániť karanténu, napr. preto, že aplikácia patrí inému používateľovi.";
 "→ Dev" = "→ Dev";
 "→ Release" = "→ Release";
